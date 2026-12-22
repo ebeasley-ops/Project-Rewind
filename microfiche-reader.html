@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BHTR Microfiche Reader | Project REWIND</title>
+<style>
+:root{color-scheme:dark;--bg:#101815;--panel:#1b2721;--panel-2:#243329;--line:#435749;--text:#eef1e8;--muted:#b3c0b5;--accent:#c2e18e;--paper:#f0ead4;--paper-ink:#283029;--red:#ffc4b7;--shadow:0 12px 28px #0003}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{border-bottom:1px solid var(--line);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:43px;height:43px;border:1px solid var(--accent);border-radius:9px;display:grid;place-items:center;color:var(--accent);font-weight:900;font-size:22px;letter-spacing:-4px;padding-right:4px}
+.brand strong{display:block;font-size:12px;letter-spacing:.13em}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.machine-label{font:11px/1.4 ui-monospace,monospace;color:var(--muted);text-align:right}
+main{width:min(1250px,100%);margin:auto;padding:30px 24px 40px}
+h1{margin:0 0 5px;font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.045em}
+.subtitle{color:var(--muted);margin:0 0 23px}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);min-width:0}
+.loader{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:18px 20px;margin-bottom:18px}
+.loader-form{display:flex;gap:10px;flex:1;align-items:end;flex-wrap:wrap}
+.field{flex:1;min-width:155px;max-width:410px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input,button,select{font:inherit}
+input{background:#0c130f;border:1px solid #627663;border-radius:8px;padding:10px 12px;color:var(--text);width:100%;font-family:ui-monospace,monospace;font-size:16px;text-transform:uppercase}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button{cursor:pointer;border:1px solid #5a725c;border-radius:8px;padding:10px 13px;background:#2b3d2f;color:var(--text);font-weight:650;font-size:13px;white-space:nowrap}
+button:hover:not(:disabled){background:#3b523f}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:#23311d;border-color:var(--accent)}
+button.primary:hover:not(:disabled){background:#d8eeaa}
+.status{flex-basis:100%;font-size:13px;color:var(--muted);margin:0;padding-top:2px;min-height:23px}
+.status.error{color:var(--red)}.status.ok{color:var(--accent)}
+.tool-grid{display:grid;grid-template-columns:minmax(310px, .92fr) minmax(0,1.23fr);gap:18px;align-items:start}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);gap:10px}
+.section-head h2{margin:0;font-size:17px;letter-spacing:-.02em}
+.micro-label{font:12px ui-monospace,monospace;color:var(--accent)}
+.carriage{padding:20px}
+.lightbox{background:#0f1913;padding:12px;border:1px solid #405344;border-radius:10px;min-height:340px}
+.fiche-shell{position:relative;background:#b9c79b;border:1px solid #d0dab9;border-radius:5px 5px 9px 4px;padding:14px 12px 15px;box-shadow:0 0 23px #b3d98924,inset 0 0 26px #5a6e4770;overflow:hidden}
+.fiche-shell::after{content:"";position:absolute;right:-1px;top:-1px;width:17px;height:17px;background:#0f1913;clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none}
+.fiche-head{margin:0 0 9px;color:#2a3622;font:700 10px ui-monospace,monospace;letter-spacing:.04em}
+.fiche-grid{display:grid;grid-template-columns:18px repeat(3,minmax(0,1fr));grid-template-rows:20px repeat(3,minmax(70px,1fr));gap:5px;align-items:center}
+.grid-label{color:#37492e;text-align:center;font:bold 11px ui-monospace,monospace}
+.frame{position:relative;aspect-ratio:1.15;border:1px solid #68754d;display:flex;align-items:center;justify-content:center;background:#657650;padding:5px;border-radius:3px;min-width:0;overflow:hidden}
+.frame:hover:not(:disabled){background:#788a5c}
+.frame.selected{outline:3px solid #efdb7d;outline-offset:1px}
+.frame:focus-visible{outline:3px solid #243414;outline-offset:2px}
+.frame-code{position:absolute;z-index:1;left:3px;top:2px;font:700 9px ui-monospace,monospace;color:#f3f5df;background:#263922c9;border-radius:2px;padding:1px 4px}
+.mini-paper{width:70%;height:86%;display:flex;flex-direction:column;gap:3px;align-items:center;padding:8px 4px 4px;background:#e1e5c6;box-shadow:0 1px 4px #182b1a99;border:1px solid #89926d;overflow:hidden}
+.mini-title{height:4px;width:68%;background:#4e6044;margin-bottom:2px}
+.mini-line{height:1.5px;background:#7e8969;width:88%;flex-shrink:0}
+.mini-line.short{width:55%;align-self:start;margin-left:6%}
+.empty-sheet{border:1px dashed #536957;border-radius:8px;min-height:314px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;color:var(--muted);gap:10px}
+.empty-sheet strong{font-size:15px;color:var(--text)}
+.empty-icon{width:66px;height:49px;border:2px solid #79916b;border-radius:5px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px;transform:rotate(-4deg)}
+.empty-icon i{height:12px;background:#4b614a;border:1px solid #829c74}
+.hint{font-size:12px;color:var(--muted);margin:11px 0 0}
+.viewer{overflow:hidden}
+.viewer-tools{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.navigation,.zoom-controls{display:flex;gap:6px;align-items:center}
+.icon-btn{min-width:36px;padding:8px 11px}
+.zoom-value{min-width:45px;text-align:center;color:var(--muted);font:12px ui-monospace,monospace}
+.viewport{min-height:399px;height:488px;overflow:auto;background:#364237;padding:26px;display:flex;align-items:flex-start;justify-content:flex-start;background-image:radial-gradient(ellipse at center,#607357 0%,#37463a 65%,#26352a 100%);scrollbar-color:#7b9375 #253529}
+.document{background:var(--paper);color:var(--paper-ink);padding:26px 25px;border:1px solid #b2ab92;box-shadow:0 7px 17px #0005;min-width:100%;width:100%;max-width:none;flex-shrink:0;min-height:280px;overflow-wrap:anywhere;transition:font-size .1s}
+.doc-top{display:flex;justify-content:space-between;align-items:start;gap:6px;border-bottom:1px solid #aba68d;padding-bottom:10px;margin-bottom:14px;font-size:.63em;color:#4e5a42;font-weight:700;letter-spacing:.045em}
+.doc-top span:last-child{white-space:nowrap}
+.doc-title{font-family:Georgia,"Times New Roman",serif;font-size:1.4em;line-height:1.2;margin:0 0 17px;color:#293329}
+.doc-meta{font-size:.67em;color:#697055;margin:0 0 16px}
+.doc-text{font-family:Georgia,"Times New Roman",serif;font-size:1em;line-height:1.7;margin:0;white-space:pre-wrap}
+.doc-foot{border-top:1px solid #c5bda5;margin-top:27px;padding-top:10px;font-size:.63em;letter-spacing:.04em;color:#687055}
+.empty-view{min-height:100%;display:flex;flex:1;flex-direction:column;gap:4px;justify-content:center;align-items:center;text-align:center;color:#e0e9dc;padding:15px}
+.empty-view p{margin:0;color:#c5d4c4;font-size:13px}
+.reader-foot{padding:14px 20px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;font-size:12px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.light-dot{display:inline-block;width:8px;height:8px;background:#849588;border-radius:50%;margin-right:7px}
+.active-dot{background:var(--accent);box-shadow:0 0 9px #c2e18e}
+[hidden]{display:none!important}
+footer{margin-top:20px;color:var(--muted);font-size:12px}
+@media(max-width:850px){.tool-grid{grid-template-columns:1fr}.fiche-shell{max-width:490px;margin:auto}.viewport{height:430px}}
+@media(max-width:490px){header{padding:12px 14px}.brand small{display:none}.machine-label{font-size:10px}.mark{width:35px;height:35px}main{padding:20px 11px}.loader{padding:15px}.loader-form{width:100%;flex:1 1 100%}.field{max-width:none;min-width:140px}.carriage{padding:12px}.lightbox{padding:8px}.fiche-shell{padding:12px 7px}.fiche-grid{gap:4px}.frame{min-height:67px}.section-head{padding:13px 14px}.viewport{padding:14px;height:380px}.document{padding:18px}.viewer-tools{padding:9px 11px}.reader-foot{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#docText{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark" aria-hidden="true">◀◀</div><div><strong>PROJECT REWIND</strong><small>Bureau of Historical Technology Recovery</small></div></div><span class="machine-label">BHTR / OPTICAL ARCHIVE<br>MICROFICHE STATION</span></header>
+<main>
+<h1>Microfiche Reader</h1><p class="subtitle">Locate an archive ID on a recovered physical microfiche envelope, load its digital copy, then magnify the requested frame.</p>
+<section class="panel loader" aria-label="Load archive">
+<form id="loadForm" class="loader-form"><div class="field"><label for="archiveInput">Archive ID</label><input id="archiveInput" placeholder="MF-___" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required></div><button class="primary" type="submit" id="loadBtn">Load microfiche</button></form>
+<button id="ejectBtn" disabled>Eject / reset</button>
+<p class="status" id="status" role="status" aria-live="polite">Reader ready. No microfiche loaded.</p>
+</section>
+<div class="tool-grid">
+<section class="panel" aria-labelledby="sheetHeading">
+<div class="section-head"><h2 id="sheetHeading">Microfiche sheet</h2><span class="micro-label" id="sheetID">EMPTY</span></div>
+<div class="carriage"><div class="lightbox">
+<div id="emptySheet" class="empty-sheet"><div class="empty-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><strong>Insert an archive</strong><span>Enter the identification number from your evidence.</span></div>
+<div id="ficheShell" class="fiche-shell" hidden><div class="fiche-head" id="ficheTitle"></div><div class="fiche-grid" id="ficheGrid" role="group" aria-label="Microfiche frames"></div></div>
+</div><p class="hint">Frames are indexed by column letter and row number. Select a frame to enlarge it.</p></div>
+</section>
+<section class="panel viewer" aria-labelledby="viewHeading"><div class="section-head"><h2 id="viewHeading">Magnified document</h2><span id="frameID" class="micro-label">NO FRAME</span></div>
+<div class="viewer-tools"><div class="navigation"><button id="prevBtn" class="icon-btn" aria-label="Previous frame" title="Previous frame" disabled>←</button><button id="nextBtn" class="icon-btn" aria-label="Next frame" title="Next frame" disabled>→</button></div><div class="zoom-controls"><button id="minusBtn" class="icon-btn" aria-label="Zoom out" disabled>−</button><span id="zoomValue" class="zoom-value" aria-live="polite">100%</span><button id="plusBtn" class="icon-btn" aria-label="Zoom in" disabled>+</button><button id="fitBtn" disabled>Fit</button></div></div>
+<div id="viewport" class="viewport" tabindex="0" aria-label="Scrollable magnified document"><div id="emptyView" class="empty-view"><strong>No document selected</strong><p>Load a microfiche and choose a frame.</p></div><article id="document" class="document" hidden>
+<div class="doc-top"><span>BHTR · RECOVERED ARCHIVES</span><span id="docRef"></span></div>
+<h3 class="doc-title" id="docTitle"></h3><p class="doc-meta" id="docMeta"></p><p class="doc-text" id="docText"></p><div class="doc-foot">END OF ARCHIVED RECORD</div></article></div>
+<div class="reader-foot"><span><span class="light-dot" id="lightDot"></span><span id="lampStatus">Reader lamp off</span></span><span>9 frame optical index</span></div>
+</section>
+</div>
+<footer><a href="index.html" style="color:inherit;font-weight:700;margin-right:12px">← Mission home</a> Simulated reader for classroom investigations. The archive files are fictional; the physical microfiche is not being scanned.</footer>
+</main>
+<script>
+'use strict';
+// Rows 1–3, columns A–C. Add future mission archives to ARCHIVES using the same data format.
+// Titles and text are fictional records. Do not place an actual student record in the public source.
+const ARCHIVES = {
+ 'MF-061': {"title": "TIME CAPSULE — 1972", "meta": "Time Capsule / historical archive", "frames": {"A1": {"title": "Equipment Inventory", "body": "1972 / Report. Archive equipment was counted and stored."}, "A2": {"title": "Letter to Tomorrow", "body": "1984 / Transcript. A later reference copy, not the requested 1972 personal letter."}, "B1": {"title": "Archive Dedication", "body": "1972 / Photograph. A record of the archive dedication."}, "B2": {"title": "Preserving History", "body": "1979 / Newspaper article. Historical archive reference."}, "C1": {"title": "Letter to Tomorrow", "body": "1972 / Photograph. An image of the envelope, not the personal letter."}, "C2": {"title": "Letter to Tomorrow", "body": "1972 / Personal letter.\n\nTo whoever discovers this time capsule,\n\nTechnology will continue to change in ways we cannot imagine. The machines we use today may become unfamiliar to future generations.\n\nPlease remember that these objects represent more than just technology. They preserve our ideas, discoveries, and memories.\n\nTo continue this mission, recover the digital copy of my letter from the smaller floppy disk, archived in 1992.\n\nYour second recovery digit is NINE.\n\nDirector of Historical Archives"}, "A3": {"title": "Empty frame", "body": "No record filed."}, "B3": {"title": "Empty frame", "body": "No record filed."}, "C3": {"title": "Empty frame", "body": "No record filed."}}},
+ 'MF-024': {
+  title:'CAMP RECORDS — 2010', meta:'2010 · Twilight Trails Camp Archive',
+  frames:{
+   A1:{title:'Camp inventory',body:'Six lanterns and twelve sleeping bags were returned. All items have been placed in the equipment cabinet.'},
+   B1:{title:'Attendance',body:'Camp attendance records were submitted to the archive. The original rosters are stored separately.'},
+   C1:{title:'Supply order',body:'Additional paper and envelopes requested. Deliver supplies to the camp office.'},
+   A2:{title:'Weather',body:'Clear skies were reported during afternoon activities. The outdoor program continued as scheduled.'},
+   B2:{title:'Communications',body:'The final relay marker recorded in the communications directory was 9. Preserve this record with the expedition communication files.'},
+   C2:{title:'Maintenance',body:'All equipment was inspected and returned. No repairs were required.'},
+   A3:{title:'Meal schedule',body:'Lunch service began at noon. The dining area was cleaned after the meal.'},
+   B3:{title:'Trail register',body:'All groups returned safely to camp. The field coordinator signed the trail register.'},
+   C3:{title:'Closing report',body:'Camp records transferred to the archive. This copy is retained for historical reference.'}
+  }
+ },
+ 'MF-014': {
+  title:'ATTENDANCE INDEX',meta:'Archived attendance summaries',
+  frames:{
+   A1:{title:'Index cover',body:'This sheet contains general camp attendance summaries. No individual records are included.'},
+   B1:{title:'Arrival',body:'Campers checked in at the registration table.'},
+   C1:{title:'Group assignments',body:'Camp groups were assigned by the activity coordinator.'},
+   A2:{title:'Morning check',body:'The morning attendance report was filed.'},
+   B2:{title:'Afternoon check',body:'The afternoon attendance report was filed.'},
+   C2:{title:'Activity roll',body:'Activity leaders submitted completed attendance summaries.'},
+   A3:{title:'Departure',body:'Departure records were returned to the camp office.'},
+   B3:{title:'Archive note',body:'These administrative records do not contain telephone communication information.'},
+   C3:{title:'End of index',body:'Attendance file closed and transferred to storage.'}
+  }
+ },
+ 'MF-026': {
+  title:'HISTORICAL SITE INDEX',meta:'Archive location index',
+  frames:{
+   A1:{title:'Index cover',body:'A general reference index for historical camp locations.'},
+   B1:{title:'Camp office',body:'Administrative records were stored at the camp office.'},
+   C1:{title:'Dining hall',body:'The dining hall was used for meals and indoor group activities.'},
+   A2:{title:'Trail entrance',body:'Trail maps were displayed at the entrance.'},
+   B2:{title:'Equipment shed',body:'Equipment logs were kept with the supplies.'},
+   C2:{title:'Meeting area',body:'Campers gathered here for announcements.'},
+   A3:{title:'Storage room',body:'Old paper records and storage media were transferred here.'},
+   B3:{title:'Archive note',body:'This index lists places, not communication directory records.'},
+   C3:{title:'End of index',body:'Reference copy preserved in the historical collection.'}
+  }
+ }
+};
+const FRAME_IDS=['A1','B1','C1','A2','B2','C2','A3','B3','C3'];
+const ZOOMS=[100,125,150,200,250,300];
+const el=id=>document.getElementById(id);
+let loaded=null,frame=null,zoomIndex=0;
+const normalizeId=value=>{const compact=String(value).trim().toUpperCase().replace(/[\s\-]/g,'');return /^MF\d{3}$/.test(compact)?'MF-'+compact.slice(2):String(value).trim().toUpperCase()};
+function status(message,kind=''){el('status').textContent=message;el('status').className='status'+(kind?' '+kind:'')}
+function resetView(){
+ frame=null;zoomIndex=0;
+ el('document').hidden=true;el('emptyView').hidden=false;el('frameID').textContent='NO FRAME';
+ el('docRef').textContent='';el('docTitle').textContent='';el('docMeta').textContent='';el('docText').textContent='';
+ updateControls();applyZoom();
+}
+function reset(){
+ loaded=null;el('archiveInput').value='';el('sheetID').textContent='EMPTY';el('ficheTitle').textContent='';
+ el('ficheGrid').replaceChildren();el('ficheShell').hidden=true;el('emptySheet').hidden=false;
+ el('lightDot').classList.remove('active-dot');el('lampStatus').textContent='Reader lamp off';el('ejectBtn').disabled=true;
+ resetView();status('Reader ready. No microfiche loaded.');
+}
+function makeLabel(text){const label=document.createElement('span');label.className='grid-label';label.textContent=text;label.setAttribute('aria-hidden','true');return label}
+function makeFrame(id,n){
+ const btn=document.createElement('button');btn.type='button';btn.className='frame';btn.dataset.frame=id;btn.setAttribute('aria-label','Magnify frame '+id);btn.setAttribute('aria-pressed','false');
+ const label=document.createElement('span');label.className='frame-code';label.textContent=id;label.setAttribute('aria-hidden','true');
+ const mini=document.createElement('span');mini.className='mini-paper';mini.setAttribute('aria-hidden','true');
+ const title=document.createElement('span');title.className='mini-title';mini.append(title);
+ for(let i=0;i<8;i++){const ln=document.createElement('span');ln.className='mini-line'+((i+n)%4===2?' short':'');mini.append(ln)}
+ btn.append(label,mini);btn.addEventListener('click',()=>selectFrame(id));return btn
+}
+function buildGrid(){
+ const g=el('ficheGrid');g.replaceChildren();g.append(makeLabel(''));
+ ['A','B','C'].forEach(c=>g.append(makeLabel(c)));
+ for(let r=1;r<=3;r++){g.append(makeLabel(String(r)));for(let c=0;c<3;c++){const id='ABC'[c]+r;g.append(makeFrame(id,(r-1)*3+c))}}
+}
+function load(raw){
+ const id=normalizeId(raw);
+ if(!Object.prototype.hasOwnProperty.call(ARCHIVES,id)){reset();el('archiveInput').value=raw.trim().toUpperCase();status('Archive not found. Check the identification label and try again.','error');el('archiveInput').focus();return false}
+ loaded=id;el('archiveInput').value=id;el('sheetID').textContent=id;el('ficheTitle').textContent=id+'  /  '+ARCHIVES[id].title;
+ el('emptySheet').hidden=true;el('ficheShell').hidden=false;el('lightDot').classList.add('active-dot');el('lampStatus').textContent='Reader lamp on';el('ejectBtn').disabled=false;
+ buildGrid();resetView();status('Archive '+id+' loaded. Select a frame on the microfiche sheet.','ok');return true
+}
+function selectFrame(id){
+ if(!loaded||!FRAME_IDS.includes(id)||!ARCHIVES[loaded].frames[id])return false;
+ frame=id;const record=ARCHIVES[loaded].frames[id];
+ el('frameID').textContent='FRAME '+id;el('docRef').textContent=loaded+' / '+id;el('docTitle').textContent=record.title;el('docMeta').textContent=ARCHIVES[loaded].meta;el('docText').textContent=record.body;
+ el('document').hidden=false;el('emptyView').hidden=true;
+ el('ficheGrid').querySelectorAll('button.frame').forEach(btn=>{const on=btn.dataset.frame===id;btn.classList.toggle('selected',on);btn.setAttribute('aria-pressed',String(on))});
+ applyZoom();updateControls();el('viewport').scrollTop=0;el('viewport').scrollLeft=0;
+ return true
+}
+function move(delta){if(!loaded)return;const idx=frame?FRAME_IDS.indexOf(frame):-1;const target=Math.max(0,Math.min(8,idx+delta));selectFrame(FRAME_IDS[target])}
+function changeZoom(delta){if(!frame)return;zoomIndex=Math.max(0,Math.min(ZOOMS.length-1,zoomIndex+delta));applyZoom();updateControls()}
+function applyZoom(){
+ const z=ZOOMS[zoomIndex];el('zoomValue').textContent=z+'%';
+ el('document').style.fontSize=(18*z/100)+'px';el('document').style.width=z+'%';
+}
+function updateControls(){
+ const has=!!frame,i=has?FRAME_IDS.indexOf(frame):-1;
+ el('prevBtn').disabled=!has||i===0;el('nextBtn').disabled=!loaded||i===8;
+ el('minusBtn').disabled=!has||zoomIndex===0;el('plusBtn').disabled=!has||zoomIndex===ZOOMS.length-1;el('fitBtn').disabled=!has||zoomIndex===0;
+}
+el('loadForm').addEventListener('submit',e=>{e.preventDefault();load(el('archiveInput').value)});
+el('ejectBtn').addEventListener('click',()=>{reset();el('archiveInput').focus()});
+el('prevBtn').addEventListener('click',()=>move(-1));el('nextBtn').addEventListener('click',()=>move(1));
+el('minusBtn').addEventListener('click',()=>changeZoom(-1));el('plusBtn').addEventListener('click',()=>changeZoom(1));el('fitBtn').addEventListener('click',()=>{zoomIndex=0;applyZoom();updateControls()});
+el('ficheGrid').addEventListener('keydown',e=>{
+ const btn=e.target.closest?.('button.frame');if(!btn)return;
+ const idx=FRAME_IDS.indexOf(btn.dataset.frame);const offsets={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3};if(!(e.key in offsets))return;
+ e.preventDefault();const next=idx+offsets[e.key];if(next>=0&&next<9&&!(e.key==='ArrowLeft'&&idx%3===0)&&!(e.key==='ArrowRight'&&idx%3===2)){selectFrame(FRAME_IDS[next]);el('ficheGrid').querySelector('[data-frame="'+FRAME_IDS[next]+'"]').focus()}
+});
+reset();
+</script>
+</body>
+</html>
